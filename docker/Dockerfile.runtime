@@ -1,0 +1,21 @@
+# syntax=docker/dockerfile:1.6
+
+ARG BUILD_PLATFORM=linux/amd64
+ARG FEATURE_PACK=trellis2
+
+############################
+# final runtime
+############################
+FROM --platform=$BUILD_PLATFORM comfyui-feature-pack-$FEATURE_PACK
+
+WORKDIR ${APP_DIR}
+
+USER comfyui 
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:8188/ || exit 1
+
+EXPOSE 8188
+
+COPY --chmod=0755 entrypoint.sh /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]

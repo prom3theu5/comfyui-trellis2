@@ -1,0 +1,33 @@
+# syntax=docker/dockerfile:1.6
+
+ARG BUILD_PLATFORM=linux/amd64
+
+############################
+# Comfyui on base with no models
+############################
+FROM --platform=$BUILD_PLATFORM comfyui-runtime-base
+WORKDIR /tmp
+
+ARG COMFYUI_RELEASE=v0.7.0
+
+# Clone ComfyUI repository with specific commit, then move all files to the root of APP_DIR
+RUN git clone --depth 1 --branch master https://github.com/comfyanonymous/ComfyUI.git comfyui && \
+    cd comfyui && \
+    git fetch --depth 1 origin tag ${COMFYUI_RELEASE} && \
+    git checkout ${COMFYUI_RELEASE} && \
+    rm -rf .git && \
+    mv * ${APP_DIR} && \
+    cd .. && \
+    rm -rf comfyui
+
+WORKDIR ${APP_DIR}
+
+    # Install ComfyUI requirements into the COPIED venv
+RUN ${PIP_INSTALL_CMD} -r ./requirements.txt
+
+# Clone custom nodes
+WORKDIR ${CUSTOM_NODES_DIR}
+
+# Install ComfyUI-Manager custom node
+RUN git clone --depth 1 https://github.com/Comfy-Org/ComfyUI-Manager.git comfyui-manager && \
+    rm -rf comfyui-manager/.git

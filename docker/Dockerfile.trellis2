@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1.6
+
+ARG BUILD_PLATFORM=linux/amd64
+
+############################
+# Feature Pack: TRELLIS2
+############################
+FROM --platform=$BUILD_PLATFORM comfyui-app
+
+WORKDIR ${CUSTOM_NODES_DIR}
+
+# Install custom wheels for TRELLIS2 and dependencies
+RUN ${PIP_INSTALL_CMD} https://github.com/camenduru/wheels/releases/download/trellis2/cumesh-0.0.1-cp312-cp312-linux_x86_64.whl && \
+    ${PIP_INSTALL_CMD} https://github.com/camenduru/wheels/releases/download/trellis2/flash_attn-2.8.3-cp312-cp312-linux_x86_64.whl && \
+    ${PIP_INSTALL_CMD} https://github.com/camenduru/wheels/releases/download/trellis2/flex_gemm-0.0.1-cp312-cp312-linux_x86_64.whl && \
+    ${PIP_INSTALL_CMD} https://github.com/camenduru/wheels/releases/download/trellis2/nvdiffrast-0.4.0-cp312-cp312-linux_x86_64.whl && \
+    ${PIP_INSTALL_CMD} https://github.com/camenduru/wheels/releases/download/trellis2/nvdiffrec_render-0.0.0-cp312-cp312-linux_x86_64.whl && \
+    ${PIP_INSTALL_CMD} https://github.com/camenduru/wheels/releases/download/trellis2/o_voxel-0.0.1-cp312-cp312-linux_x86_64.whl
+
+# Install TRELLIS2 custom node
+RUN git clone --depth 1 --branch main https://github.com/PozzettiAndrea/ComfyUI-TRELLIS2.git ComfyUI-TRELLIS2 && \
+    cd ./ComfyUI-TRELLIS2 && \
+    rm -rf .git && \
+    ${PIP_INSTALL_CMD} -r ./requirements.txt && \
+    ${PYTHON_EXEC} install.py && \
+    cd ..
+
+# Install GeometryPack custom node
+RUN git clone --depth 1 --branch main https://github.com/PozzettiAndrea/ComfyUI-GeometryPack.git ComfyUI-GeometryPack && \
+    cd ./ComfyUI-GeometryPack && \
+    rm -rf .git && \
+    ${PIP_INSTALL_CMD} -r ./requirements.txt && \
+    ${PYTHON_EXEC} install.py && \
+    cd ..
+
+# Update Transformers to latest version for compatibility
+RUN ${PIP_INSTALL_CMD} --upgrade transformers
